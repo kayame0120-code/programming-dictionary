@@ -5,14 +5,7 @@
     "tech/laravel.json",
     "tech/blade.json",
     "tech/css.json",
-    "tech/cmd.json",
-    "tech/app04-translate.json",
-    "tech/app04-feature.json"
+    "tech/cmd.json"
   ],
-  "content": [
-    "content/app04-translate.json",
-    "content/app04-feature.json",
-    "content/app02-translate.json",
-    "content/app02-feature.json"
-  ]
+  "content": []
 }
