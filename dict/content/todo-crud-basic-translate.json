@@ -1,0 +1,1363 @@
+{
+  "format": 2,
+  "layer": "content",
+  "tech": "laravel",
+  "label": "todo-crud-basic×翻訳",
+  "note": "todo-crud-basic（TODO・Laravel 8）の自作ファイル9本を読むのに要る札・部品の意味・言い換え。辞書に土台だけがある所から0で書いた最初の翻訳の束。訳は Laravel 13 の形に合わせ、Laravel 8 だけの書き方は読むだけの書き方で読む",
+  "tags": [
+    {
+      "id": "php-use",
+      "name": "use の行",
+      "lang": "php",
+      "kind": "line",
+      "from": "PHP",
+      "slots": [
+        {
+          "key": "cls",
+          "label": "クラス（住所付き）",
+          "default": "App\\Models\\Task",
+          "pattern": "[\\w\\\\]+(?:\\s+as\\s+\\w+)?"
+        }
+      ],
+      "code": [],
+      "show": "use 《cls》;",
+      "uses": [
+        "use 《cls》;"
+      ],
+      "tr": "クラス 《cls|base》 を、このファイルの中で短い名前で使えるようにする"
+    },
+    {
+      "id": "php-method",
+      "name": "メソッド",
+      "lang": "php",
+      "kind": "block",
+      "from": "Laravel",
+      "gap": true,
+      "slots": [
+        {
+          "key": "name",
+          "label": "名前",
+          "default": "index",
+          "pattern": "\\w+"
+        },
+        {
+          "key": "arg",
+          "label": "受け取るもの（空可）",
+          "default": ""
+        }
+      ],
+      "open": [
+        "public function 《name》(《arg》)",
+        "{"
+      ],
+      "close": "}",
+      "uses": [
+        {
+          "if": "arg^=Request $request",
+          "t": "use Illuminate\\Http\\Request;"
+        }
+      ],
+      "tr": [
+        "《name|words:method》に動く処理",
+        {
+          "if": "arg",
+          "t": "。受け取るもの：《arg》"
+        }
+      ],
+      "in": [
+        {
+          "file": "file-controller",
+          "sec": "methods"
+        }
+      ]
+    },
+    {
+      "id": "php-query",
+      "name": "取り出し始め",
+      "lang": "php",
+      "kind": "chain_head",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "var",
+          "label": "入れる変数",
+          "default": "tasks",
+          "pattern": "\\w+"
+        },
+        {
+          "key": "model",
+          "label": "モデル",
+          "default": "Task",
+          "pattern": "(?!DB(?![\\w\\\\]))\\\\?(?:[A-Za-z_]\\w*\\\\)*[A-Za-z_]\\w*"
+        }
+      ],
+      "code": "$《var》 = 《model》::query()",
+      "chains": [],
+      "tr": "テーブル 《model|base|table》 から行を取り出す準備をする。後ろにつないだ条件で取り出した結果を、変数 《var》 に入れる"
+    },
+    {
+      "id": "php-request-get",
+      "sum": "値を受け取り",
+      "name": "受け取る",
+      "lang": "php",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "var",
+          "label": "入れる変数",
+          "default": "content",
+          "pattern": "\\w+"
+        },
+        {
+          "key": "field",
+          "label": "欄",
+          "default": "content",
+          "pattern": "\\w+"
+        }
+      ],
+      "code": "$《var》 = $request->《field》;",
+      "tr": "送られてきた中身から欄 《field》 の値を取り出し、変数 《var》 に入れる"
+    },
+    {
+      "id": "php-all",
+      "sum": "全部取り出し",
+      "name": "全部取り出す",
+      "lang": "php",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "var",
+          "label": "入れる変数",
+          "default": "tasks",
+          "pattern": "\\w+"
+        },
+        {
+          "key": "model",
+          "label": "モデル",
+          "default": "Task",
+          "pattern": "(?!DB(?![\\w\\\\]))\\\\?(?:[A-Za-z_]\\w*\\\\)*[A-Za-z_]\\w*"
+        }
+      ],
+      "code": "$《var》 = 《model》::all();",
+      "tr": "テーブル 《model|base|table》 の行を全部取り出し、変数 《var》 に入れる",
+      "in": [
+        {
+          "file": "file-controller",
+          "sec": "methods"
+        }
+      ]
+    },
+    {
+      "id": "php-return-view",
+      "sum": "画面に渡す",
+      "name": "画面に渡す",
+      "lang": "php",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "view",
+          "label": "画面の名前",
+          "default": "index",
+          "pattern": "[\\w.\\-]+"
+        },
+        {
+          "key": "vars",
+          "label": "渡す変数（,で区切る。空可）",
+          "default": ""
+        }
+      ],
+      "code": [
+        {
+          "if": "vars",
+          "t": "return view('《view》', compact(《vars|quote_list》));"
+        },
+        {
+          "if": "!vars",
+          "t": "return view('《view》');"
+        }
+      ],
+      "returns": {
+        "form": "画面 《view》",
+        "hint": "画面 名前",
+        "desc": [
+          "画面 《view》",
+          {
+            "if": "vars",
+            "t": "（《vars|join_dot》 を渡したもの）"
+          }
+        ]
+      },
+      "tr": [
+        {
+          "if": "vars",
+          "t": "変数 《vars|join_dot》 を、画面のファイル resources/views/《view|path》.blade.php に渡して表示する"
+        },
+        {
+          "if": "!vars",
+          "t": "画面のファイル resources/views/《view|path》.blade.php を表示する"
+        }
+      ],
+      "in": [
+        {
+          "file": "file-controller",
+          "sec": "methods"
+        },
+        {
+          "file": "file-route",
+          "sec": "routes"
+        }
+      ]
+    },
+    {
+      "id": "php-pair",
+      "name": "カラムと値",
+      "lang": "php",
+      "kind": "line",
+      "from": "Laravel",
+      "memo": "inline",
+      "slots": [
+        {
+          "key": "key",
+          "label": "カラム",
+          "default": "content",
+          "pattern": "\\w+"
+        },
+        {
+          "key": "val",
+          "label": "値",
+          "default": "$request->content"
+        }
+      ],
+      "code": "'《key》' => 《val》,",
+      "tr": "カラム 《key》 に、値 《val》 を入れる",
+      "in": [
+        {
+          "file": "file-controller",
+          "sec": "methods"
+        }
+      ]
+    },
+    {
+      "id": "php-create-arr",
+      "sum": "1件作って保存し",
+      "name": "作って保存する（カラムごと）",
+      "lang": "php",
+      "kind": "block",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "model",
+          "label": "モデル",
+          "default": "Task",
+          "pattern": "(?!DB(?![\\w\\\\]))\\\\?(?:[A-Za-z_]\\w*\\\\)*[A-Za-z_]\\w*"
+        }
+      ],
+      "open": "《model》::create([",
+      "close": "]);",
+      "kv": "php-pair",
+      "tr": "下のカラムと値で、テーブル 《model|base|table》 に1件作って保存する",
+      "in": [
+        {
+          "file": "file-controller",
+          "sec": "methods"
+        }
+      ]
+    },
+    {
+      "id": "php-redirect",
+      "sum": "URLへ移動する",
+      "name": "URLへ移動",
+      "lang": "php",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "url",
+          "label": "行き先のURL",
+          "default": "/",
+          "pattern": "[^'\\n]*"
+        },
+        {
+          "key": "key",
+          "label": "知らせの名前（空可）",
+          "default": "",
+          "pattern": "[^'\\n]*"
+        },
+        {
+          "key": "msg",
+          "label": "知らせの文言",
+          "default": "",
+          "pattern": "[^'\\n]*"
+        }
+      ],
+      "code": [
+        {
+          "if": "key",
+          "t": "return redirect('《url》')->with('《key》', '《msg》');"
+        },
+        {
+          "if": "!key",
+          "t": "return redirect('《url》');"
+        }
+      ],
+      "returns": {
+        "form": "移動 《url》",
+        "hint": "移動 /URL",
+        "desc": "URL 《url》 へ移動"
+      },
+      "tr": [
+        "ブラウザを URL 《url》 へ移動させる",
+        {
+          "if": "key",
+          "t": "。移動した先の画面で一度だけ使える知らせ 《key》 に「《msg》」を入れておく"
+        }
+      ],
+      "in": [
+        {
+          "file": "file-controller",
+          "sec": "methods"
+        }
+      ]
+    },
+    {
+      "id": "php-update-arr",
+      "sum": "書き換えて保存し",
+      "name": "書き換えて保存する（カラムごと）",
+      "lang": "php",
+      "kind": "block",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "var",
+          "label": "書き換える変数",
+          "default": "task",
+          "pattern": "\\w+"
+        }
+      ],
+      "open": "$《var》->update([",
+      "close": "]);",
+      "kv": "php-pair",
+      "tr": "変数 《var》 の1件を、下のカラムと値で書き換えて保存する",
+      "in": [
+        {
+          "file": "file-controller",
+          "sec": "methods"
+        }
+      ]
+    },
+    {
+      "id": "php-delete",
+      "sum": "消し",
+      "name": "消す",
+      "lang": "php",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "var",
+          "label": "消す変数",
+          "default": "task",
+          "pattern": "\\w+"
+        }
+      ],
+      "code": "$《var》->delete();",
+      "tr": "変数 《var》 の1件をテーブルから消す",
+      "in": [
+        {
+          "file": "file-controller",
+          "sec": "methods"
+        }
+      ]
+    },
+    {
+      "id": "php-rq-rule",
+      "name": "欄の決まり",
+      "lang": "php",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "field",
+          "label": "欄",
+          "default": "content",
+          "pattern": "[\\w.*]+"
+        },
+        {
+          "key": "rules",
+          "label": "決まり（|で区切る）",
+          "default": "required|string|max:20"
+        }
+      ],
+      "code": "'《field》' => [《rules|pipe_list》],",
+      "tr": "送られてきた欄 《field》 が「《rules|words:rule》」に合うかを確かめる",
+      "in": [
+        {
+          "file": "file-request",
+          "sec": "rules"
+        }
+      ]
+    },
+    {
+      "id": "php-rq-msg",
+      "name": "合わない時の文言",
+      "lang": "php",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "field",
+          "label": "欄",
+          "default": "content",
+          "pattern": "[\\w*]+"
+        },
+        {
+          "key": "rule",
+          "label": "決まり",
+          "default": "required",
+          "pattern": "\\w+"
+        },
+        {
+          "key": "text",
+          "label": "文言",
+          "default": "",
+          "pattern": "[^'\\n]*"
+        }
+      ],
+      "code": "'《field》.《rule》' => '《text》',",
+      "tr": "欄 《field》 が決まり「《rule|words:rule_msg》」に合わなかった時に出す文言を「《text》」にする",
+      "in": [
+        {
+          "file": "file-request",
+          "sec": "msgs"
+        }
+      ]
+    },
+    {
+      "id": "php-mg-id",
+      "name": "番号のカラム",
+      "lang": "php",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [],
+      "code": "$table->id();",
+      "tr": "1件ごとに自動で増える番号のカラム id を作る。この番号で1件を見分ける",
+      "in": [
+        {
+          "file": "file-migration",
+          "sec": "cols"
+        }
+      ]
+    },
+    {
+      "id": "php-mg-string",
+      "name": "文字のカラム",
+      "lang": "php",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "name",
+          "label": "カラムの名前",
+          "default": "content",
+          "pattern": "\\w+"
+        }
+      ],
+      "code": "$table->string('《name》');",
+      "tr": "文字を入れるカラム 《name》 を作る",
+      "in": [
+        {
+          "file": "file-migration",
+          "sec": "cols"
+        }
+      ]
+    },
+    {
+      "id": "php-mg-ts",
+      "name": "日時のカラム",
+      "lang": "php",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [],
+      "code": "$table->timestamps();",
+      "tr": "作った日時のカラム created_at と、直した日時のカラム updated_at を作る",
+      "in": [
+        {
+          "file": "file-migration",
+          "sec": "cols"
+        }
+      ]
+    },
+    {
+      "id": "php-rt-one",
+      "name": "ルート1本",
+      "lang": "php",
+      "kind": "line",
+      "from": "Laravel",
+      "memo": "items",
+      "slots": [
+        {
+          "key": "verb",
+          "label": "送り方（HTTPメソッド）",
+          "default": "get",
+          "options": [
+            {
+              "v": "get",
+              "label": "開く"
+            },
+            {
+              "v": "post",
+              "label": "送る"
+            },
+            {
+              "v": "put",
+              "label": "送って置き換える"
+            },
+            {
+              "v": "delete",
+              "label": "送って消す"
+            }
+          ]
+        },
+        {
+          "key": "path",
+          "label": "URL",
+          "default": "/tasks",
+          "pattern": "[^'\\n]*"
+        },
+        {
+          "key": "controller",
+          "label": "コントローラー",
+          "default": "TaskController",
+          "pattern": "\\w+"
+        },
+        {
+          "key": "method",
+          "label": "メソッド",
+          "default": "index",
+          "pattern": "\\w+"
+        }
+      ],
+      "code": "Route::《verb》('《path》', [《controller》::class, '《method》']);",
+      "uses": [
+        "use App\\Http\\Controllers\\《controller》;"
+      ],
+      "tr": [
+        "送り方「《verb|label》」（《verb》）で URL 《path》 に来たら、《controller》 の 《method》 を動かす",
+        {
+          "if": "path~{",
+          "t": "。URL の 《path|url_args》 の所は、メソッドが受け取る値"
+        }
+      ],
+      "in": [
+        {
+          "file": "file-route",
+          "sec": "routes"
+        }
+      ]
+    },
+    {
+      "id": "php-rt-closure",
+      "name": "その場で処理を書くルート",
+      "lang": "php",
+      "kind": "block",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "verb",
+          "label": "送り方（HTTPメソッド）",
+          "default": "get",
+          "options": [
+            {
+              "v": "get",
+              "label": "開く"
+            },
+            {
+              "v": "post",
+              "label": "送る"
+            },
+            {
+              "v": "put",
+              "label": "送って置き換える"
+            },
+            {
+              "v": "delete",
+              "label": "送って消す"
+            }
+          ]
+        },
+        {
+          "key": "path",
+          "label": "URL",
+          "default": "/",
+          "pattern": "[^'\\n]*"
+        }
+      ],
+      "open": "Route::《verb》('《path》', function () {",
+      "close": "});",
+      "tr": "送り方「《verb|label》」（《verb》）で URL 《path》 に来たら、コントローラーを通さずに中の処理をする",
+      "in": [
+        {
+          "file": "file-route",
+          "sec": "routes"
+        }
+      ]
+    },
+    {
+      "id": "blade-doctype",
+      "name": "文書の型",
+      "lang": "blade",
+      "kind": "line",
+      "from": "画面",
+      "slots": [],
+      "code": "<!DOCTYPE html>",
+      "tr": "ブラウザに、今の HTML の決まりどおりに表示させる（古い表示の仕方に切り替えさせない）",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-html",
+      "name": "画面全体",
+      "lang": "blade",
+      "kind": "block",
+      "from": "画面",
+      "slots": [
+        {
+          "key": "lang",
+          "label": "言葉",
+          "default": "ja",
+          "pattern": "[\\w-]+"
+        }
+      ],
+      "open": "<html lang=\"《lang》\">",
+      "close": "</html>",
+      "tr": "画面全体を囲む一番外側のまとまり。中の文は 《lang》 の言葉だと知らせる",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-head",
+      "name": "画面の情報",
+      "lang": "blade",
+      "kind": "block",
+      "from": "画面",
+      "slots": [],
+      "open": "<head>",
+      "close": "</head>",
+      "tr": "画面に出ない情報（題名・読み込む見た目のファイルなど）を入れる所",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-meta-charset",
+      "name": "文字コード",
+      "lang": "blade",
+      "kind": "line",
+      "from": "画面",
+      "slots": [
+        {
+          "key": "charset",
+          "label": "文字コード",
+          "default": "UTF-8",
+          "pattern": "[\\w-]+"
+        }
+      ],
+      "code": "<meta charset=\"《charset》\">",
+      "tr": "この画面の文字の書き表し方（文字コード）は 《charset》 だと知らせる",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-meta-viewport",
+      "name": "表示の幅",
+      "lang": "blade",
+      "kind": "line",
+      "from": "画面",
+      "slots": [
+        {
+          "key": "content",
+          "label": "決め方",
+          "default": "width=device-width, initial-scale=1.0",
+          "pattern": "[^\\\"\\n]*"
+        }
+      ],
+      "code": "<meta name=\"viewport\" content=\"《content》\">",
+      "tr": "スマホなどで表示する時の、表示の幅と倍率の決め方を「《content》」にする",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-title",
+      "name": "題名",
+      "lang": "blade",
+      "kind": "line",
+      "from": "画面",
+      "slots": [
+        {
+          "key": "title",
+          "label": "題名",
+          "default": "TODOリスト",
+          "pattern": "[^<\\n]*"
+        }
+      ],
+      "code": "<title>《title》</title>",
+      "tr": "ブラウザのタブに出る題名を「《title》」にする",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-css",
+      "name": "見た目のファイルを読む",
+      "lang": "blade",
+      "kind": "line",
+      "from": "画面",
+      "slots": [
+        {
+          "key": "path",
+          "label": "ファイル（public から下）",
+          "default": "css/index.css",
+          "pattern": "[^'\\n]*"
+        }
+      ],
+      "code": "<link rel=\"stylesheet\" href=\"{{ asset('《path》') }}\">",
+      "tr": "見た目のファイル public/《path》 を読み込む",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-yield",
+      "name": "差し込み口",
+      "lang": "blade",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "name",
+          "label": "差し込み口の名前",
+          "default": "content",
+          "pattern": "[\\w.-]+"
+        }
+      ],
+      "code": "@yield('《name》')",
+      "tr": "差し込み口 《name》。この外枠を使う画面が @section('《name》') で書いた中身が、ここに出る",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-body",
+      "name": "画面の中身",
+      "lang": "blade",
+      "kind": "block",
+      "from": "画面",
+      "slots": [],
+      "open": "<body>",
+      "close": "</body>",
+      "tr": "画面に出る中身を入れる所",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-box",
+      "name": "見た目の名前の付いたまとまり",
+      "lang": "blade",
+      "kind": "block",
+      "from": "画面",
+      "slots": [
+        {
+          "key": "el",
+          "label": "要素",
+          "default": "div",
+          "pattern": "[a-z][a-z0-9]*"
+        },
+        {
+          "key": "cls",
+          "label": "見た目の名前（class）",
+          "default": "box",
+          "pattern": "[\\w-]+"
+        }
+      ],
+      "open": "<《el》 class=\"《cls》\">",
+      "close": "</《el》>",
+      "tr": "《el|words:html》（見た目の名前 《cls》）で囲んで、中を出す",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-a",
+      "name": "リンク",
+      "lang": "blade",
+      "kind": "block",
+      "from": "画面",
+      "slots": [
+        {
+          "key": "href",
+          "label": "開くURL",
+          "default": "/",
+          "pattern": "[^\\\"\\n]*"
+        },
+        {
+          "key": "cls",
+          "label": "見た目の名前（class）",
+          "default": "link",
+          "pattern": "[\\w-]+"
+        }
+      ],
+      "open": "<a href=\"《href》\" class=\"《cls》\">",
+      "close": "</a>",
+      "tr": "押すと URL 《href》 を開くリンク（見た目の名前 《cls》）で囲んで、中を出す",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-text",
+      "name": "文字",
+      "lang": "blade",
+      "kind": "line",
+      "from": "画面",
+      "slots": [
+        {
+          "key": "text",
+          "label": "出す文字",
+          "default": "文字",
+          "pattern": "[^<>{}@;()=$\\n]*[^\\x00-\\x7F][^<>{}@;()=$\\n]*"
+        }
+      ],
+      "code": "《text》",
+      "tr": "文字「《text》」をそのまま出す",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-section",
+      "name": "差し込む",
+      "lang": "blade",
+      "kind": "block",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "name",
+          "label": "差し込み口の名前",
+          "default": "content",
+          "pattern": "[\\w.-]+"
+        }
+      ],
+      "open": "@section('《name》')",
+      "close": "@endsection",
+      "tr": "外枠の差し込み口 《name》 に、中を入れて出す",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-if",
+      "name": "もし（画面）",
+      "lang": "blade",
+      "kind": "block",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "cond",
+          "label": "条件",
+          "default": "$tasks"
+        }
+      ],
+      "open": "@if(《cond》)",
+      "close": "@endif",
+      "tr": "もし 《cond》 なら中を出す",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-echo",
+      "name": "値を出す",
+      "lang": "blade",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "expr",
+          "label": "出す値",
+          "default": "$task->content",
+          "pattern": "[^}\\n]+?"
+        }
+      ],
+      "code": "{{ 《expr》 }}",
+      "tr": "《expr》 の中身を画面に出す（HTML の印は、文字のまま出す）",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-ul",
+      "name": "並び",
+      "lang": "blade",
+      "kind": "block",
+      "from": "画面",
+      "slots": [],
+      "open": "<ul>",
+      "close": "</ul>",
+      "tr": "並び（順番なし）で囲んで、中を出す",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-foreach",
+      "name": "繰り返す（画面）",
+      "lang": "blade",
+      "kind": "block",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "list",
+          "label": "並び",
+          "default": "$tasks"
+        },
+        {
+          "key": "item",
+          "label": "1件の変数",
+          "default": "$task",
+          "pattern": "\\$\\w+"
+        }
+      ],
+      "open": "@foreach(《list》 as 《item》)",
+      "close": "@endforeach",
+      "tr": "《list》 から1件ずつ 《item》 に入れて、中を出す",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-li-echo",
+      "name": "並びの1つに値を出す",
+      "lang": "blade",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "expr",
+          "label": "出す値",
+          "default": "$error",
+          "pattern": "[^}\\n]+?"
+        }
+      ],
+      "code": "<li>{{ 《expr》 }}</li>",
+      "tr": "並びの1つとして、《expr》 の中身を出す",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-form",
+      "name": "フォーム",
+      "lang": "blade",
+      "kind": "block",
+      "from": "画面",
+      "slots": [
+        {
+          "key": "cls",
+          "label": "見た目の名前（class）",
+          "default": "create-form",
+          "pattern": "[\\w-]+"
+        },
+        {
+          "key": "action",
+          "label": "送り先のURL",
+          "default": "/",
+          "pattern": "[^\\\"\\n]*"
+        },
+        {
+          "key": "method",
+          "label": "送り方",
+          "default": "POST",
+          "pattern": "[A-Za-z]+"
+        }
+      ],
+      "open": "<form class=\"《cls》\" action=\"《action》\" method=\"《method》\">",
+      "close": "</form>",
+      "tr": "ボタンを押すと、中の欄の中身を URL 《action》 に送る（送り方 《method》。見た目の名前 《cls》）",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-csrf",
+      "name": "なりすまし防ぎ",
+      "lang": "blade",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [],
+      "code": "@csrf",
+      "tr": "なりすましの送信を防ぐための、隠れた欄（合言葉）を入れる",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-input",
+      "name": "入力欄",
+      "lang": "blade",
+      "kind": "line",
+      "from": "画面",
+      "slots": [
+        {
+          "key": "cls",
+          "label": "見た目の名前（class）",
+          "default": "input",
+          "pattern": "[\\w-]+"
+        },
+        {
+          "key": "type",
+          "label": "種類",
+          "default": "text",
+          "pattern": "[\\w-]+"
+        },
+        {
+          "key": "name",
+          "label": "欄の名前",
+          "default": "content",
+          "pattern": "[\\w\\[\\].-]+"
+        },
+        {
+          "key": "value",
+          "label": "最初に入れておく値（空可）",
+          "default": "",
+          "pattern": "[^\\\"\\n]*"
+        }
+      ],
+      "code": [
+        {
+          "if": "value",
+          "t": "<input class=\"《cls》\" type=\"《type》\" name=\"《name》\" value=\"《value》\">"
+        },
+        {
+          "if": "!value",
+          "t": "<input class=\"《cls》\" type=\"《type》\" name=\"《name》\">"
+        }
+      ],
+      "tr": [
+        "入力欄（種類 《type》・欄の名前 《name》）を出す。送ると、欄 《name》 の値として届く",
+        {
+          "if": "value",
+          "t": "。最初から 《value》 を入れておく"
+        }
+      ],
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-button",
+      "name": "ボタン",
+      "lang": "blade",
+      "kind": "line",
+      "from": "画面",
+      "slots": [
+        {
+          "key": "cls",
+          "label": "見た目の名前（class）",
+          "default": "button",
+          "pattern": "[\\w-]+"
+        },
+        {
+          "key": "type",
+          "label": "種類",
+          "default": "submit",
+          "pattern": "\\w+"
+        },
+        {
+          "key": "label",
+          "label": "ボタンの文字",
+          "default": "送信",
+          "pattern": "[^<\\n]*"
+        }
+      ],
+      "code": "<button class=\"《cls》\" type=\"《type》\">《label》</button>",
+      "tr": [
+        "ボタン「《label》」を出す",
+        {
+          "if": "type=submit",
+          "t": "。押すと、囲んでいるフォームの中身を送る"
+        }
+      ],
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-th",
+      "name": "表の見出しのマス",
+      "lang": "blade",
+      "kind": "line",
+      "from": "画面",
+      "slots": [
+        {
+          "key": "cls",
+          "label": "見た目の名前（class）",
+          "default": "th",
+          "pattern": "[\\w-]+"
+        },
+        {
+          "key": "text",
+          "label": "見出しの文字",
+          "default": "見出し",
+          "pattern": "[^<\\n]*"
+        }
+      ],
+      "code": "<th class=\"《cls》\">《text》</th>",
+      "tr": "表の見出しのマス「《text》」を出す（見た目の名前 《cls》）",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "blade-method",
+      "name": "送り方を替える",
+      "lang": "blade",
+      "kind": "line",
+      "from": "Laravel",
+      "slots": [
+        {
+          "key": "verb",
+          "label": "送り方",
+          "default": "PUT",
+          "pattern": "[A-Za-z]+"
+        }
+      ],
+      "code": "@method('《verb》')",
+      "tr": "フォームでは送れない送り方 《verb》 で送ったことにする、隠れた欄を入れる",
+      "in": [
+        {
+          "file": "file-blade",
+          "sec": "body"
+        }
+      ]
+    },
+    {
+      "id": "css-rule",
+      "name": "見た目の決まり",
+      "lang": "css",
+      "kind": "block",
+      "from": "CSS",
+      "slots": [
+        {
+          "key": "sel",
+          "label": "当てる所（セレクター）",
+          "default": ".header",
+          "pattern": "[^\\s{};@][^{};]*?"
+        }
+      ],
+      "gap": true,
+      "open": "《sel》 {",
+      "close": "}",
+      "tr": "《sel》 に当たる所の見た目を、中の決まりにする",
+      "in": [
+        {
+          "file": "file-css",
+          "sec": "rules"
+        }
+      ]
+    },
+    {
+      "id": "css-prop",
+      "name": "見た目の値",
+      "lang": "css",
+      "kind": "line",
+      "from": "CSS",
+      "slots": [
+        {
+          "key": "p",
+          "label": "何を",
+          "default": "color",
+          "pattern": "[a-z][a-z-]*"
+        },
+        {
+          "key": "v",
+          "label": "値",
+          "default": "#000",
+          "pattern": "[^;{}\\n]+"
+        }
+      ],
+      "code": "《p》: 《v》;",
+      "tr": "《p|words:css》を 《v》 にする",
+      "in": [
+        {
+          "file": "file-css",
+          "sec": "rules"
+        }
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "php-request-prop",
+      "lang": "php",
+      "pattern": "$request->《name》,",
+      "show": "$request->《name》",
+      "meaning": "送られてきた中身の、欄 《name》 の値"
+    },
+    {
+      "id": "blade-session",
+      "lang": "blade",
+      "pattern": "session('《key》')",
+      "meaning": "移動の時に一度だけ渡された知らせ 《key》 の中身"
+    },
+    {
+      "id": "blade-errors-any",
+      "lang": "blade",
+      "pattern": "$errors->any()",
+      "meaning": "決まりに合わなかった欄が、1つでもあるか"
+    },
+    {
+      "id": "blade-errors-all",
+      "lang": "blade",
+      "pattern": "$errors->all()",
+      "meaning": "決まりに合わなかった時の文言の全部"
+    },
+    {
+      "id": "blade-echo-col",
+      "lang": "blade",
+      "pattern": "{{ $《v》->《c》 }}",
+      "meaning": "変数 《v》 の1件の、カラム 《c》 の値を、ここに書き出す"
+    }
+  ],
+  "words": {
+    "method": {
+      "index": "一覧ページを開いた時",
+      "store": "作る内容を送った時",
+      "update": "直す内容を送った時",
+      "destroy": "消す依頼を送った時"
+    },
+    "rule": {
+      "required": "必須",
+      "string": "文字の形",
+      "max": "《arg》文字まで"
+    },
+    "rule_msg": {
+      "required": "必須",
+      "string": "文字の形",
+      "max": "文字数の上限"
+    },
+    "html": {
+      "header": "頭の部分",
+      "div": "まとまり",
+      "main": "本文",
+      "table": "表",
+      "tr": "表の1行",
+      "td": "表のマス"
+    },
+    "css": {
+      "background": "背景",
+      "margin": "外側の余白",
+      "padding": "内側の余白",
+      "max-width": "幅の上限",
+      "color": "文字の色",
+      "text-decoration": "文字の飾り線（下線など）",
+      "font-weight": "文字の太さ",
+      "font-size": "文字の大きさ",
+      "border-color": "枠線の色",
+      "background-color": "背景の色",
+      "display": "並べ方の種類",
+      "justify-content": "横の並びのすき間の取り方",
+      "width": "幅",
+      "text-align": "文字の横の寄せ方",
+      "height": "高さ",
+      "border": "枠線",
+      "border-radius": "角の丸み",
+      "cursor": "マウスを乗せた時の矢印の形",
+      "border-bottom": "下の枠線",
+      "align-items": "縦のそろえ方",
+      "line-height": "行の高さ",
+      "outline": "外側の線（入力中の印など）"
+    },
+    "args": {
+      "Request $request": "送られてきた中身",
+      "《名前》Request $request": "送られてきた中身（メソッドが動く前に、決まり 《名前》Request に合うか確かめ済み）",
+      "《大文字で始まる名前》 $《変数》": "URLの番号から取り出した 《大文字で始まる名前》 の1件（変数 《変数》）"
+    }
+  }
+}

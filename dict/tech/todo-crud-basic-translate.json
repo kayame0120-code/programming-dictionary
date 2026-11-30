@@ -1,0 +1,532 @@
+{
+  "format": 2,
+  "layer": "tech",
+  "note": "todo-crud-basic×翻訳：todo-crud-basic（TODO・Laravel 8）の自作ファイル9本を読むのに要るファイルの種類と、土台の技術の見出しが名前で指すファイルの種類（コマンド）。骨組みは Laravel 13 の形で出し、Laravel 8 だけの骨組みの行は skel_reads と reads の2つ目で読む",
+  "files": [
+    {
+      "id": "file-controller",
+      "name": "コントローラー",
+      "lang": "php",
+      "head": "controller",
+      "marks": [
+        "extends Controller"
+      ],
+      "path": "app/Http/Controllers/《controller》.php",
+      "cmd": "php artisan make:controller 《controller》",
+      "summary": "ルートから呼ばれる係。メソッド1つが、1つの操作（一覧・作る・直す・消す）を受け持つ",
+      "uses": [
+        {
+          "each": "models",
+          "t": "use App\\Models\\《one》;"
+        },
+        {
+          "each": "requests",
+          "t": "use App\\Http\\Requests\\《one》;"
+        }
+      ],
+      "fields": [
+        {
+          "key": "controller",
+          "label": "名前",
+          "default": "TaskController",
+          "reads": [
+            "class\\s+(?<v>\\w+)\\s+extends\\s+Controller"
+          ]
+        },
+        {
+          "key": "models",
+          "label": "使うモデル",
+          "default": "",
+          "reads_all": true,
+          "reads": [
+            "^use App\\\\Models\\\\(?<v>\\w+);"
+          ],
+          "tr": [
+            {
+              "if": "models",
+              "t": "モデル 《models|join_dot》 を使う"
+            }
+          ]
+        },
+        {
+          "key": "requests",
+          "label": "使う決まり",
+          "default": "",
+          "reads_all": true,
+          "reads": [
+            "^use App\\\\Http\\\\Requests\\\\(?<v>\\w+);"
+          ],
+          "tr": [
+            {
+              "if": "requests",
+              "t": "送られてきた中身を確かめる決まり 《requests|join_dot》 を使う"
+            }
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "key": "methods",
+          "label": "メソッド"
+        }
+      ],
+      "code": [
+        "<?php",
+        "",
+        "namespace App\\Http\\Controllers;",
+        "",
+        "《@uses》",
+        "",
+        "class 《controller》 extends Controller",
+        "{",
+        "    《@methods》",
+        "}"
+      ],
+      "o": 0
+    },
+    {
+      "id": "file-blade",
+      "name": "Blade画面",
+      "lang": "blade",
+      "head": "view",
+      "marks": [
+        "@extends",
+        "@section",
+        "@yield",
+        "@csrf",
+        "@foreach"
+      ],
+      "path": [
+        {
+          "if": "view",
+          "t": "resources/views/《view|path》.blade.php"
+        },
+        {
+          "if": "!view",
+          "t": "resources/views/（画面の名前）.blade.php"
+        }
+      ],
+      "summary": [
+        {
+          "if": "layout",
+          "t": "外枠 《layout》 の差し込み口に、中身を入れる画面"
+        },
+        {
+          "if": "!layout",
+          "t": "ほかの画面が @extends で使う外枠"
+        }
+      ],
+      "fields": [
+        {
+          "key": "view",
+          "label": "画面の名前",
+          "default": ""
+        },
+        {
+          "key": "layout",
+          "label": "外枠",
+          "default": "layouts.app",
+          "reads": [
+            "@extends\\(\\s*'(?<v>[^']+)'\\s*\\)"
+          ],
+          "tr": [
+            {
+              "if": "layout",
+              "t": "外枠の画面 resources/views/《layout|path》.blade.php を使い、その差し込み口に中身を入れる"
+            },
+            {
+              "if": "!layout",
+              "t": "外枠は使わない。この画面が、ほかの画面の外枠になる"
+            }
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "key": "body",
+          "label": "中身"
+        }
+      ],
+      "code": [
+        {
+          "if": "layout",
+          "t": "@extends('《layout》')"
+        },
+        "",
+        "《@body》"
+      ],
+      "o": 1
+    },
+    {
+      "id": "file-migration",
+      "name": "マイグレーション",
+      "lang": "php",
+      "head": "table",
+      "marks": [
+        "extends Migration",
+        "Schema::create"
+      ],
+      "path": "database/migrations/（日付）_create_《table》_table.php",
+      "cmd": "php artisan make:migration create_《table》_table",
+      "summary": "テーブル 《table》 を作る設計図。php artisan migrate で、この形のテーブルがDBに作られる",
+      "fields": [
+        {
+          "key": "table",
+          "label": "テーブルの名前",
+          "default": "tasks",
+          "reads": [
+            "Schema::create\\(\\s*'(?<v>[^']+)'"
+          ],
+          "tr": "テーブル 《table》 を作る。消す時（php artisan migrate:rollback）は、テーブル 《table》 ごと消す"
+        }
+      ],
+      "sections": [
+        {
+          "key": "cols",
+          "label": "カラム"
+        }
+      ],
+      "skel_reads": [
+        "class 《name》 extends Migration",
+        "public function up()",
+        "public function down()"
+      ],
+      "code": [
+        "<?php",
+        "",
+        "use Illuminate\\Database\\Migrations\\Migration;",
+        "use Illuminate\\Database\\Schema\\Blueprint;",
+        "use Illuminate\\Support\\Facades\\Schema;",
+        "",
+        "return new class extends Migration",
+        "{",
+        "    public function up(): void",
+        "    {",
+        "        Schema::create('《table》', function (Blueprint $table) {",
+        "            《@cols》",
+        "        });",
+        "    }",
+        "",
+        "    public function down(): void",
+        "    {",
+        "        Schema::dropIfExists('《table》');",
+        "    }",
+        "};"
+      ],
+      "o": 2
+    },
+    {
+      "id": "file-model",
+      "name": "モデル",
+      "lang": "php",
+      "head": "model",
+      "marks": [
+        "extends Model"
+      ],
+      "path": "app/Models/《model》.php",
+      "cmd": "php artisan make:model 《model》",
+      "summary": "テーブル 《model|table》 の1行を表す型。外から一括で書き込んでいいカラムを決める",
+      "uses": [
+        {
+          "if": "fillable",
+          "t": "use Illuminate\\Database\\Eloquent\\Attributes\\Fillable;"
+        },
+        {
+          "if": "factory=使う",
+          "t": "use Illuminate\\Database\\Eloquent\\Factories\\HasFactory;"
+        },
+        "use Illuminate\\Database\\Eloquent\\Model;"
+      ],
+      "fields": [
+        {
+          "key": "model",
+          "label": "モデル",
+          "default": "Task",
+          "reads": [
+            "class\\s+(?<v>\\w+)\\s+extends\\s+Model\\b"
+          ],
+          "tr": "モデル 《model》 は、テーブル 《model|table》 の1行を表す"
+        },
+        {
+          "key": "fillable",
+          "label": "書き込んでいいカラム",
+          "default": "content",
+          "unfilter": "quote_list",
+          "reads": [
+            "#\\[Fillable\\(\\[(?<v>[^\\]]*)\\]\\)\\]",
+            "protected\\s+\\$fillable\\s*=\\s*\\[(?<v>[^\\]]*)\\];"
+          ],
+          "via_note": {
+            "t": "Laravel 8 の書き方（$fillable）。13では",
+            "code": "#[Fillable([《fillable|quote_list》])]"
+          },
+          "tr": [
+            {
+              "if": "fillable",
+              "t": "外から一括で書き込んでいいカラムは 《fillable|join_dot》。ほかのカラムは create・update の時に無視される"
+            },
+            {
+              "if": "!fillable",
+              "t": "外から一括で書き込んでいいカラムは決めていない"
+            }
+          ]
+        },
+        {
+          "key": "factory",
+          "label": "工場（HasFactory）",
+          "default": "使う",
+          "options": [
+            "使う",
+            "使わない"
+          ],
+          "absent": "使わない",
+          "reads": [
+            "^[ \\t]*use\\s+(?<v>HasFactory);"
+          ],
+          "map": {
+            "HasFactory": "使う"
+          },
+          "tr": [
+            {
+              "if": "factory=使う",
+              "t": "工場（《model》Factory）で、試しの中身の行を作れる"
+            },
+            {
+              "if": "factory=使わない",
+              "t": "工場（HasFactory）は使わない"
+            }
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "key": "rels",
+          "label": "つながり"
+        }
+      ],
+      "skel_reads": [
+        "protected $fillable = [",
+        "];"
+      ],
+      "code": [
+        "<?php",
+        "",
+        "namespace App\\Models;",
+        "",
+        "《@uses》",
+        "",
+        {
+          "if": "fillable",
+          "t": "#[Fillable([《fillable|quote_list》])]"
+        },
+        "class 《model》 extends Model",
+        "{",
+        {
+          "if": "factory=使う",
+          "t": "    use HasFactory;"
+        },
+        "",
+        "    《@rels》",
+        "}"
+      ],
+      "o": 3
+    },
+    {
+      "id": "file-request",
+      "name": "決まり",
+      "lang": "php",
+      "head": "name",
+      "marks": [
+        "extends FormRequest"
+      ],
+      "path": "app/Http/Requests/《name》.php",
+      "cmd": "php artisan make:request 《name》",
+      "summary": "送られてきた中身の決まり。コントローラーの引数に 《name》 $request と書くと、メソッドが動く前に確かめる。合わなければ元の画面に戻してエラーを出す",
+      "fields": [
+        {
+          "key": "name",
+          "label": "名前",
+          "default": "TaskRequest",
+          "reads": [
+            "class\\s+(?<v>\\w+)\\s+extends\\s+FormRequest"
+          ]
+        },
+        {
+          "key": "who",
+          "label": "送れる人",
+          "default": "誰でも",
+          "options": [
+            "誰でも",
+            "ログインした人"
+          ],
+          "reads": [
+            "(?<=authorize\\(\\)[^{]*\\{(?:(?!\\bfunction\\b)[\\s\\S])*?)\\breturn\\s+(?<v>[^;]+);"
+          ],
+          "map": {
+            "true": "誰でも",
+            "$this->user() !== null": "ログインした人"
+          },
+          "tr": [
+            {
+              "if": "who=誰でも",
+              "t": "誰でも送れる"
+            },
+            {
+              "if": "who=ログインした人",
+              "t": "ログインした人だけ送れる。ほかは 403 になる"
+            },
+            {
+              "if": [
+                "who",
+                "who!=誰でも",
+                "who!=ログインした人"
+              ],
+              "t": "読めない決まり（return 《who》;）。この式が true の時だけ送れる。ほかは 403 になる"
+            }
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "key": "rules",
+          "label": "欄の決まり"
+        },
+        {
+          "key": "msgs",
+          "label": "文言"
+        }
+      ],
+      "skel_reads": [
+        "public function authorize()",
+        "public function rules()",
+        "public function messages()"
+      ],
+      "code": [
+        "<?php",
+        "",
+        "namespace App\\Http\\Requests;",
+        "",
+        "use Illuminate\\Foundation\\Http\\FormRequest;",
+        "",
+        "class 《name》 extends FormRequest",
+        "{",
+        "    public function authorize(): bool",
+        "    {",
+        {
+          "if": "who=誰でも",
+          "t": "        return true;"
+        },
+        {
+          "if": "who=ログインした人",
+          "t": "        return $this->user() !== null;"
+        },
+        {
+          "if": [
+            "who",
+            "who!=誰でも",
+            "who!=ログインした人"
+          ],
+          "t": "        return 《who》;"
+        },
+        "    }",
+        "",
+        "    public function rules(): array",
+        "    {",
+        "        return [",
+        "            《@rules》",
+        "        ];",
+        "    }",
+        "",
+        "    public function messages(): array",
+        "    {",
+        "        return [",
+        "            《@msgs》",
+        "        ];",
+        "    }",
+        "}"
+      ],
+      "o": 4
+    },
+    {
+      "id": "file-route",
+      "name": "ルート",
+      "lang": "php",
+      "head": "file",
+      "marks": [
+        "Route::"
+      ],
+      "path": "routes/《file》.php",
+      "summary": "URL と、動かすコントローラーのメソッドをつなぐ表",
+      "uses": [
+        "use Illuminate\\Support\\Facades\\Route;"
+      ],
+      "fields": [
+        {
+          "key": "file",
+          "label": "ファイル",
+          "default": "web"
+        }
+      ],
+      "sections": [
+        {
+          "key": "routes",
+          "label": "並び"
+        }
+      ],
+      "code": [
+        "<?php",
+        "",
+        "《@uses》",
+        "",
+        "《@routes》"
+      ],
+      "o": 5
+    },
+    {
+      "id": "file-css",
+      "name": "CSS",
+      "lang": "css",
+      "head": "",
+      "marks": [],
+      "detect": "^\\s*(?:[.#:*a-zA-Z][^;{}\\n]*|@media[^{\\n]*)\\{\\s*$",
+      "detect_not": "<\\?php|<[a-zA-Z!]|@extends|@section|\\$\\w|=>",
+      "detect_weight": 4,
+      "path": "public/css/（名前）.css",
+      "summary": "画面の見た目の決まり。外枠が asset() で読む（ビルドしない）",
+      "fields": [],
+      "sections": [
+        {
+          "key": "rules",
+          "label": "決まり"
+        }
+      ],
+      "code": [
+        "《@rules》"
+      ],
+      "o": 14
+    },
+    {
+      "id": "file-cmd",
+      "name": "コマンド",
+      "lang": "cmd",
+      "head": "",
+      "marks": [],
+      "detect": "^\\s*git\\s+\\w",
+      "detect_weight": 8,
+      "path": "（WSL に貼る）",
+      "lines_only": true,
+      "summary": "WSL に貼って動かすコマンド",
+      "fields": [],
+      "sections": [
+        {
+          "key": "cmds",
+          "label": "並び"
+        }
+      ],
+      "code": [
+        "《@cmds》"
+      ],
+      "o": 12
+    }
+  ]
+}

@@ -5,7 +5,10 @@
     "tech/laravel.json",
     "tech/blade.json",
     "tech/css.json",
-    "tech/cmd.json"
+    "tech/cmd.json",
+    "tech/todo-crud-basic-translate.json"
   ],
-  "content": []
+  "content": [
+    "content/todo-crud-basic-translate.json"
+  ]
 }
